@@ -1,0 +1,61 @@
+services:
+
+  # ─── Banco de dados MySQL ───
+  mysql:
+    image: mysql:8.0
+    container_name: pethouse_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pethouse_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/src/main/resources/banco.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - pethouse_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ─── Backend Spring Boot ───
+  backend:
+    build: ./backend
+    container_name: pethouse_backend
+    restart: unless-stopped
+    environment:
+      MYSQLHOST: mysql
+      MYSQLPORT: 3306
+      MYSQLDATABASE: pethouse_db
+      MYSQLUSER: root
+      MYSQLPASSWORD: root
+    ports:
+      - "8080:8080"
+    networks:
+      - pethouse_net
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # ─── Frontend React + Nginx ───
+  frontend:
+    build: ./frontend
+    container_name: pethouse_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    networks:
+      - pethouse_net
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+
+networks:
+  pethouse_net:
+    driver: bridge

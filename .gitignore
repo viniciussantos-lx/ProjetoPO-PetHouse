@@ -1,0 +1,34 @@
+# ─── Backend (Java / Maven) ───
+backend/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# ─── Frontend (Node / React) ───
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.local
+
+# ─── Ambiente (segredos não vão pro git) ───
+.env
+.env.local
+
+# ─── Logs ───
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── Editores / SO ───
+.idea/
+.DS_Store
+*.suo
+*.swp
+Thumbs.db
+
+# VSCode: ignora tudo menos settings/extensions úteis ao grupo
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
